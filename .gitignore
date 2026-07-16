@@ -1,0 +1,9 @@
+target/
+*.jar
+__pycache__/
+*.pyc
+.env
+pgdata/
+.idea/
+.vscode/
+java-core/.mvn/

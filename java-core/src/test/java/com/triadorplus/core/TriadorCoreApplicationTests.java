@@ -1,4 +1,4 @@
-package br.jus.tjma.toadalab.triador;
+package com.triadorplus.core;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

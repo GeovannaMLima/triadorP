@@ -1,4 +1,4 @@
-package br.jus.tjma.toadalab.triador;
+package com.triadorplus.core;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

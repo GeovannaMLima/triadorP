@@ -19,6 +19,9 @@ CREATE TABLE IF NOT EXISTS processos (
     status VARCHAR(20) NOT NULL DEFAULT 'AGUARDANDO_TRIAGEM',
     prioridade_legal BOOLEAN NOT NULL DEFAULT FALSE,
     score_ia NUMERIC(5,2),
+    unidade_origem VARCHAR(150),
+    data_protocolo_fisico DATE,
+    situacao_legado VARCHAR(50),
     criado_em TIMESTAMP NOT NULL DEFAULT now(),
     atualizado_em TIMESTAMP NOT NULL DEFAULT now()
 );

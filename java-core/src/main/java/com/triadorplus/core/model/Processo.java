@@ -39,6 +39,15 @@ public class Processo {
     @Column(name = "score_ia")
     private BigDecimal scoreIa;
 
+    @Column(name = "unidade_origem")
+    private String unidadeOrigem;
+
+    @Column(name = "data_protocolo_fisico")
+    private LocalDate dataProtocoloFisico;
+
+    @Column(name = "situacao_legado")
+    private String situacaoLegado;
+
     @Column(name = "criado_em")
     private LocalDateTime criadoEm;
 

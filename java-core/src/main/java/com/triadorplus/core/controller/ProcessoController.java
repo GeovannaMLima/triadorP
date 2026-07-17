@@ -1,17 +1,20 @@
 package com.triadorplus.core.controller;
 
+import com.triadorplus.core.dto.DadosLegado;
 import com.triadorplus.core.dto.ProcessoRequest;
 import com.triadorplus.core.dto.ScoreResponse;
 import com.triadorplus.core.model.AuditoriaIA;
 import com.triadorplus.core.model.Processo;
 import com.triadorplus.core.repository.AuditoriaIARepository;
 import com.triadorplus.core.repository.ProcessoRepository;
+import com.triadorplus.core.service.LegadoSoapService;
 import com.triadorplus.core.service.ScoreService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,13 +25,16 @@ public class ProcessoController {
     private final ProcessoRepository processoRepository;
     private final AuditoriaIARepository auditoriaIARepository;
     private final ScoreService scoreService;
+    private final LegadoSoapService legadoSoapService;
 
     public ProcessoController(ProcessoRepository processoRepository,
                                AuditoriaIARepository auditoriaIARepository,
-                               ScoreService scoreService) {
+                               ScoreService scoreService,
+                               LegadoSoapService legadoSoapService) {
         this.processoRepository = processoRepository;
         this.auditoriaIARepository = auditoriaIARepository;
         this.scoreService = scoreService;
+        this.legadoSoapService = legadoSoapService;
     }
 
     @PostMapping
@@ -51,8 +57,16 @@ public class ProcessoController {
             .build();
         auditoriaIARepository.save(auditoria);
 
+        DadosLegado legado = legadoSoapService.consultarProcesso(request.numeroProcesso());
+
         salvo.setScoreIa(BigDecimal.valueOf(resultado.score()));
         salvo.setPrioridadeLegal(resultado.score() >= 70.0);
+        salvo.setUnidadeOrigem(legado.unidadeOrigem());
+        salvo.setSituacaoLegado(legado.situacaoLegado());
+        if (!"N/A".equals(legado.dataProtocoloFisico())) {
+            salvo.setDataProtocoloFisico(LocalDate.parse(legado.dataProtocoloFisico()));
+        }
+
         Processo atualizado = processoRepository.save(salvo);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(atualizado);

@@ -1,5 +1,5 @@
 """
-Cliente da API de IA (Anthropic Claude).
+Cliente da API de IA (Groq - modelos Llama, compativel com formato OpenAI).
 Se AI_API_KEY nao estiver configurada, ou a chamada falhar,
 o chamador deve usar o scorer heuristico como fallback.
 """
@@ -8,8 +8,8 @@ import json
 import httpx
 
 AI_API_KEY = os.getenv("AI_API_KEY", "").strip()
-ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
-MODELO = "claude-3-5-haiku-20241022"
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+MODELO = "llama-3.3-70b-versatile"
 
 SYSTEM_PROMPT = """Voce e um assistente de triagem judicial. Analise o texto de uma peticao \
 e retorne APENAS um JSON, sem nenhum texto adicional, no formato exato:
@@ -28,23 +28,25 @@ async def calcular_score_ia(texto_peticao: str) -> tuple[float, str, str]:
         raise RuntimeError("AI_API_KEY nao configurada")
 
     headers = {
-        "x-api-key": AI_API_KEY,
-        "anthropic-version": "2023-06-01",
-        "content-type": "application/json",
+        "Authorization": f"Bearer {AI_API_KEY}",
+        "Content-Type": "application/json",
     }
     payload = {
         "model": MODELO,
-        "max_tokens": 300,
-        "system": SYSTEM_PROMPT,
-        "messages": [{"role": "user", "content": texto_peticao}],
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": texto_peticao},
+        ],
+        "response_format": {"type": "json_object"},
+        "temperature": 0.2,
     }
 
     async with httpx.AsyncClient(timeout=15.0) as client:
-        response = await client.post(ANTHROPIC_URL, headers=headers, json=payload)
+        response = await client.post(GROQ_URL, headers=headers, json=payload)
         response.raise_for_status()
         data = response.json()
 
-    texto_resposta = data["content"][0]["text"].strip()
+    texto_resposta = data["choices"][0]["message"]["content"].strip()
     resultado = json.loads(texto_resposta)
 
     return float(resultado["score"]), resultado["justificativa"], MODELO

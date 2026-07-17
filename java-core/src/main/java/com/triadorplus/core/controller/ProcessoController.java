@@ -1,12 +1,17 @@
 package com.triadorplus.core.controller;
 
 import com.triadorplus.core.dto.ProcessoRequest;
+import com.triadorplus.core.dto.ScoreResponse;
+import com.triadorplus.core.model.AuditoriaIA;
 import com.triadorplus.core.model.Processo;
+import com.triadorplus.core.repository.AuditoriaIARepository;
 import com.triadorplus.core.repository.ProcessoRepository;
+import com.triadorplus.core.service.ScoreService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -15,9 +20,15 @@ import java.util.UUID;
 public class ProcessoController {
 
     private final ProcessoRepository processoRepository;
+    private final AuditoriaIARepository auditoriaIARepository;
+    private final ScoreService scoreService;
 
-    public ProcessoController(ProcessoRepository processoRepository) {
+    public ProcessoController(ProcessoRepository processoRepository,
+                               AuditoriaIARepository auditoriaIARepository,
+                               ScoreService scoreService) {
         this.processoRepository = processoRepository;
+        this.auditoriaIARepository = auditoriaIARepository;
+        this.scoreService = scoreService;
     }
 
     @PostMapping
@@ -29,7 +40,22 @@ public class ProcessoController {
             .textoPeticao(request.textoPeticao())
             .build();
         Processo salvo = processoRepository.save(processo);
-        return ResponseEntity.status(HttpStatus.CREATED).body(salvo);
+
+        ScoreResponse resultado = scoreService.calcularScore(request.textoPeticao());
+
+        AuditoriaIA auditoria = AuditoriaIA.builder()
+            .processoId(salvo.getId())
+            .scoreSugerido(BigDecimal.valueOf(resultado.score()))
+            .justificativa(resultado.justificativa())
+            .modeloUsado(resultado.modeloUsado())
+            .build();
+        auditoriaIARepository.save(auditoria);
+
+        salvo.setScoreIa(BigDecimal.valueOf(resultado.score()));
+        salvo.setPrioridadeLegal(resultado.score() >= 70.0);
+        Processo atualizado = processoRepository.save(salvo);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(atualizado);
     }
 
     @GetMapping

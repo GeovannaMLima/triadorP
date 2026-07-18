@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Triador+ | Fila de Triagem</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --ink: #1B2430;
+            --ink-soft: #4A5568;
+            --paper: #F7F7F5;
+            --card: #FFFFFF;
+            --border: #E3E1DA;
+            --brass: #8C6D31;
+            --brass-light: #C9A961;
+            --urgent: #A13D2F;
+            --urgent-bg: #FBEEEC;
+            --normal: #3D6B54;
+            --normal-bg: #EDF3EF;
+            --shadow: 0 1px 3px rgba(27, 36, 48, 0.06), 0 1px 2px rgba(27, 36, 48, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: var(--ink);
+            color: var(--paper);
+            padding: 18px 32px;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            border-bottom: 3px solid var(--brass);
+        }
+
+        .topbar h1 {
+            font-family: 'Source Serif 4', serif;
+            font-weight: 600;
+            font-size: 1.35rem;
+            margin: 0;
+            letter-spacing: 0.01em;
+        }
+
+        .topbar .subtitulo {
+            font-size: 0.72rem;
+            color: var(--brass-light);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .topbar .sair {
+            background: none;
+            border: 1px solid rgba(247, 247, 245, 0.3);
+            color: var(--paper);
+            padding: 6px 14px;
+            border-radius: 4px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .topbar .sair:hover {
+            border-color: var(--brass-light);
+            color: var(--brass-light);
+        }
+
+        main {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+        }
+
+        #tela-login {
+            max-width: 380px;
+            margin: 80px auto;
+        }
+
+        .selo {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .selo .marca {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: 2px solid var(--brass);
+            color: var(--brass);
+            font-family: 'Source Serif 4', serif;
+            font-weight: 700;
+            font-size: 1.4rem;
+            margin-bottom: 12px;
+        }
+
+        .selo h1 {
+            font-family: 'Source Serif 4', serif;
+            font-size: 1.5rem;
+            margin: 0 0 4px;
+        }
+
+        .selo p {
+            color: var(--ink-soft);
+            font-size: 0.85rem;
+            margin: 0;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 28px;
+            box-shadow: var(--shadow);
+        }
+
+        label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--ink-soft);
+            margin-bottom: 6px;
+            margin-top: 16px;
+        }
+
+        label:first-child {
+            margin-top: 0;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 0.92rem;
+            color: var(--ink);
+            background: var(--paper);
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--brass);
+            background: var(--card);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button.principal {
+            width: 100%;
+            margin-top: 22px;
+            padding: 12px;
+            background: var(--ink);
+            color: var(--paper);
+            border: none;
+            border-radius: 5px;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        button.principal:hover {
+            background: #2B3648;
+        }
+
+        button.principal:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .erro {
+            background: var(--urgent-bg);
+            color: var(--urgent);
+            padding: 10px 14px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            margin-top: 14px;
+            display: none;
+        }
+
+        .erro.visivel {
+            display: block;
+        }
+
+        .alt-acao {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 0.82rem;
+            color: var(--ink-soft);
+        }
+
+        .alt-acao a {
+            color: var(--brass);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .alt-acao a:hover {
+            text-decoration: underline;
+        }
+
+        #tela-dashboard {
+            display: none;
+        }
+
+        .secao-titulo {
+            font-family: 'Source Serif 4', serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin: 0 0 4px;
+        }
+
+        .secao-desc {
+            color: var(--ink-soft);
+            font-size: 0.84rem;
+            margin: 0 0 18px;
+        }
+
+        details.novo-processo {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 32px;
+            box-shadow: var(--shadow);
+        }
+
+        details.novo-processo summary {
+            padding: 16px 22px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            list-style: none;
+        }
+
+        details.novo-processo summary::-webkit-details-marker {
+            display: none;
+        }
+
+        details.novo-processo summary::before {
+            content: '+';
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--brass);
+            color: white;
+            font-size: 0.9rem;
+            transition: transform 0.15s;
+        }
+
+        details.novo-processo[open] summary::before {
+            transform: rotate(45deg);
+        }
+
+        .form-inner {
+            padding: 4px 22px 22px;
+        }
+
+        .form-linha {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .fila-vazia {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--ink-soft);
+            font-size: 0.9rem;
+            border: 1px dashed var(--border);
+            border-radius: 8px;
+        }
+
+        .processo {
+            display: flex;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .processo .aba {
+            width: 6px;
+            flex-shrink: 0;
+            background: var(--normal);
+        }
+
+        .processo.urgente .aba {
+            background: var(--urgent);
+        }
+
+        .processo .corpo {
+            padding: 16px 20px;
+            flex: 1;
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .processo .numero {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.86rem;
+            font-weight: 500;
+            color: var(--ink);
+        }
+
+        .processo .meta {
+            font-size: 0.78rem;
+            color: var(--ink-soft);
+            margin-top: 3px;
+        }
+
+        .processo .legado {
+            font-size: 0.74rem;
+            color: var(--ink-soft);
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px dashed var(--border);
+        }
+
+        .badge-score {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .badge-score .valor {
+            font-family: 'Source Serif 4', serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--normal);
+        }
+
+        .processo.urgente .badge-score .valor {
+            color: var(--urgent);
+        }
+
+        .badge-score .rotulo {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--ink-soft);
+        }
+
+        .badge-score .modelo {
+            font-size: 0.68rem;
+            color: var(--brass);
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        .carregando {
+            text-align: center;
+            padding: 40px;
+            color: var(--ink-soft);
+            font-size: 0.88rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="topbar">
+        <div>
+            <h1>Triador+</h1>
+            <div class="subtitulo">Sistema de Priorizacao Inteligente de Processos</div>
+        </div>
+        <button class="sair" id="btn-sair" style="display:none">Sair</button>
+    </div>
+
+    <main>
+
+        <section id="tela-login">
+            <div class="selo">
+                <div class="marca">T+</div>
+                <h1 id="titulo-auth">Acesso do Gestor</h1>
+                <p id="subtitulo-auth">Entre com suas credenciais para acessar a fila de triagem</p>
+            </div>
+            <div class="card">
+                <form id="form-login">
+                    <label for="login-email">E-mail</label>
+                    <input type="email" id="login-email" required placeholder="gestor@exemplo.com">
+
+                    <label for="login-senha">Senha</label>
+                    <input type="password" id="login-senha" required placeholder="********">
+
+                    <div id="campo-nome" style="display:none">
+                        <label for="registro-nome">Nome completo</label>
+                        <input type="text" id="registro-nome" placeholder="Seu nome">
+                    </div>
+
+                    <button type="submit" class="principal" id="btn-auth">Entrar</button>
+                    <div class="erro" id="msg-erro"></div>
+                </form>
+                <div class="alt-acao" id="alt-acao">
+                    Ainda nao tem conta? <a id="link-alternar">Cadastre-se</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="tela-dashboard">
+            <details class="novo-processo">
+                <summary>Registrar novo processo</summary>
+                <div class="form-inner">
+                    <form id="form-processo">
+                        <div class="form-linha">
+                            <div>
+                                <label for="np-numero">Numero do processo</label>
+                                <input type="text" id="np-numero" required placeholder="0001234-56.2026.8.10.0001">
+                            </div>
+                            <div>
+                                <label for="np-classe">Classe</label>
+                                <input type="text" id="np-classe" placeholder="Procedimento Comum">
+                            </div>
+                        </div>
+                        <div class="form-linha">
+                            <div>
+                                <label for="np-vara">Vara</label>
+                                <input type="text" id="np-vara" placeholder="1a Vara Civel">
+                            </div>
+                            <div></div>
+                        </div>
+                        <label for="np-texto">Texto da peticao</label>
+                        <textarea id="np-texto" required
+                            placeholder="Descreva o caso, incluindo fatores relevantes de prioridade (idade, saude, urgencia, etc)."></textarea>
+                        <button type="submit" class="principal" id="btn-criar">Enviar para triagem</button>
+                        <div class="erro" id="msg-erro-processo"></div>
+                    </form>
+                </div>
+            </details>
+
+            <h2 class="secao-titulo">Fila de triagem</h2>
+            <p class="secao-desc">Ordenada por prioridade legal e score sugerido pela IA</p>
+
+            <div id="lista-processos">
+                <div class="carregando">Carregando fila...</div>
+            </div>
+        </section>
+
+    </main>
+    <script>
+        const API_BASE = 'http://localhost:8080';
+        let token = null;
+        let modoRegistro = false;
+
+        const telaLogin = document.getElementById('tela-login');
+        const telaDashboard = document.getElementById('tela-dashboard');
+        const btnSair = document.getElementById('btn-sair');
+        const formLogin = document.getElementById('form-login');
+        const msgErro = document.getElementById('msg-erro');
+        const campoNome = document.getElementById('campo-nome');
+        const linkAlternar = document.getElementById('link-alternar');
+        const altAcao = document.getElementById('alt-acao');
+        const btnAuth = document.getElementById('btn-auth');
+        const tituloAuth = document.getElementById('titulo-auth');
+        const subtituloAuth = document.getElementById('subtitulo-auth');
+
+        linkAlternar.addEventListener('click', () => {
+            modoRegistro = !modoRegistro;
+            campoNome.style.display = modoRegistro ? 'block' : 'none';
+            document.getElementById('registro-nome').required = modoRegistro;
+            btnAuth.textContent = modoRegistro ? 'Cadastrar' : 'Entrar';
+            tituloAuth.textContent = modoRegistro ? 'Criar conta' : 'Acesso do Gestor';
+            subtituloAuth.textContent = modoRegistro
+                ? 'Cadastre-se para acessar a fila de triagem'
+                : 'Entre com suas credenciais para acessar a fila de triagem';
+            altAcao.innerHTML = modoRegistro
+                ? 'Ja tem conta? <a id="link-alternar-2">Entrar</a>'
+                : 'Ainda nao tem conta? <a id="link-alternar-2">Cadastre-se</a>';
+            document.getElementById('link-alternar-2').addEventListener('click', () => linkAlternar.click());
+            msgErro.classList.remove('visivel');
+        });
+
+        function mostrarErro(elemento, texto) {
+            elemento.textContent = texto;
+            elemento.classList.add('visivel');
+        }
+
+        formLogin.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            msgErro.classList.remove('visivel');
+            btnAuth.disabled = true;
+            btnAuth.textContent = modoRegistro ? 'Cadastrando...' : 'Entrando...';
+
+            const email = document.getElementById('login-email').value;
+            const senha = document.getElementById('login-senha').value;
+
+            try {
+                if (modoRegistro) {
+                    const nome = document.getElementById('registro-nome').value;
+                    const resp = await fetch(`${API_BASE}/auth/register`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ nome, email, senha })
+                    });
+                    if (!resp.ok) {
+                        const erro = await resp.json();
+                        throw new Error(erro.mensagem || erro.detail || 'Nao foi possivel cadastrar.');
+                    }
+                    linkAlternar.click();
+                    mostrarErro(msgErro, 'Cadastro realizado! Agora faca login.');
+                    msgErro.style.color = '#3D6B54';
+                    msgErro.style.background = '#EDF3EF';
+                } else {
+                    const resp = await fetch(`${API_BASE}/auth/login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email, senha })
+                    });
+                    if (!resp.ok) throw new Error('Credenciais invalidas.');
+                    const dados = await resp.json();
+                    token = dados.token;
+                    entrarDashboard();
+                }
+            } catch (err) {
+                mostrarErro(msgErro, err.message);
+            } finally {
+                btnAuth.disabled = false;
+                btnAuth.textContent = modoRegistro ? 'Cadastrar' : 'Entrar';
+            }
+        });
+
+        function entrarDashboard() {
+            telaLogin.style.display = 'none';
+            telaDashboard.style.display = 'block';
+            btnSair.style.display = 'inline-block';
+            carregarFila();
+        }
+
+        btnSair.addEventListener('click', () => {
+            token = null;
+            telaDashboard.style.display = 'none';
+            telaLogin.style.display = 'block';
+            btnSair.style.display = 'none';
+        });
+
+        const formProcesso = document.getElementById('form-processo');
+        const msgErroProcesso = document.getElementById('msg-erro-processo');
+        const btnCriar = document.getElementById('btn-criar');
+
+        formProcesso.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            msgErroProcesso.classList.remove('visivel');
+            btnCriar.disabled = true;
+            btnCriar.textContent = 'Analisando com IA...';
+
+            const payload = {
+                numeroProcesso: document.getElementById('np-numero').value,
+                classe: document.getElementById('np-classe').value,
+                vara: document.getElementById('np-vara').value,
+                textoPeticao: document.getElementById('np-texto').value,
+            };
+
+
+            try {
+                const resp = await fetch(`${API_BASE}/processos`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+                if (!resp.ok) throw new Error('Nao foi possivel registrar o processo.');
+                formProcesso.reset();
+                document.querySelector('details.novo-processo').open = false;
+                await carregarFila();
+            } catch (err) {
+                mostrarErro(msgErroProcesso, err.message);
+            } finally {
+                btnCriar.disabled = false;
+                btnCriar.textContent = 'Enviar para triagem';
+            }
+        });
+
+        async function carregarFila() {
+            const lista = document.getElementById('lista-processos');
+            lista.innerHTML = '<div class="carregando">Carregando fila...</div>';
+
+            try {
+                const resp = await fetch(`${API_BASE}/processos`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!resp.ok) throw new Error('Falha ao carregar a fila.');
+                const processos = await resp.json();
+
+                if (processos.length === 0) {
+                    lista.innerHTML = '<div class="fila-vazia">Nenhum processo registrado ainda. Use o formulario acima para iniciar a triagem.</div>';
+                    return;
+                }
+
+                lista.innerHTML = processos.map(renderizarProcesso).join('');
+            } catch (err) {
+                lista.innerHTML = `<div class="fila-vazia">${err.message}</div>`;
+            }
+        }
+
+        function renderizarProcesso(p) {
+            const urgente = p.prioridadeLegal;
+            const score = p.scoreIa !== null && p.scoreIa !== undefined ? p.scoreIa.toFixed(0) : '—';
+            return `
+    <div class="processo ${urgente ? 'urgente' : ''}">
+      <div class="aba"></div>
+      <div class="corpo">
+        <div>
+          <div class="numero">${p.numeroProcesso}</div>
+          <div class="meta">${p.classe || 'Classe nao informada'} · ${p.vara || 'Vara nao informada'}</div>
+          ${p.unidadeOrigem ? `<div class="legado">Origem (sistema legado): ${p.unidadeOrigem} · Protocolo fisico: ${p.dataProtocoloFisico || 'N/A'}</div>` : ''}
+        </div>
+        <div class="badge-score">
+          <div class="valor">${score}</div>
+          <div class="rotulo">${urgente ? 'Prioritario' : 'Score IA'}</div>
+        </div>
+      </div>
+    </div>
+  `;
+        }
+    </script>
+
+</body>
+
+</html>

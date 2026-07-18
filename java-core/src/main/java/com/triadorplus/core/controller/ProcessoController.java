@@ -8,6 +8,7 @@ import com.triadorplus.core.model.Processo;
 import com.triadorplus.core.repository.AuditoriaIARepository;
 import com.triadorplus.core.repository.ProcessoRepository;
 import com.triadorplus.core.service.LegadoSoapService;
+import com.triadorplus.core.service.PrioridadeCalculator;
 import com.triadorplus.core.service.ScoreService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,15 +27,18 @@ public class ProcessoController {
     private final AuditoriaIARepository auditoriaIARepository;
     private final ScoreService scoreService;
     private final LegadoSoapService legadoSoapService;
+    private final PrioridadeCalculator prioridadeCalculator;
 
     public ProcessoController(ProcessoRepository processoRepository,
                                AuditoriaIARepository auditoriaIARepository,
                                ScoreService scoreService,
-                               LegadoSoapService legadoSoapService) {
+                               LegadoSoapService legadoSoapService,
+                               PrioridadeCalculator prioridadeCalculator) {
         this.processoRepository = processoRepository;
         this.auditoriaIARepository = auditoriaIARepository;
         this.scoreService = scoreService;
         this.legadoSoapService = legadoSoapService;
+        this.prioridadeCalculator = prioridadeCalculator;
     }
 
     @PostMapping
@@ -60,7 +64,7 @@ public class ProcessoController {
         DadosLegado legado = legadoSoapService.consultarProcesso(request.numeroProcesso());
 
         salvo.setScoreIa(BigDecimal.valueOf(resultado.score()));
-        salvo.setPrioridadeLegal(resultado.score() >= 70.0);
+        salvo.setPrioridadeLegal(prioridadeCalculator.deveSerPrioritario(resultado.score()));
         salvo.setUnidadeOrigem(legado.unidadeOrigem());
         salvo.setSituacaoLegado(legado.situacaoLegado());
         if (!"N/A".equals(legado.dataProtocoloFisico())) {
